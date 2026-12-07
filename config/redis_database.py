@@ -12,7 +12,7 @@ REDIS_USERNAME=os.getenv("REDIS_USERNAME")
 REDIS_PASSWORD=os.getenv("PASSWORD_REDIS")
 
 # Estabelece a conexão com o redis usando as credenciais do banco
-con = redis.Redis(
+conexao = redis.Redis(
             host=os.getenv("REDIS_HOST"),
             port=os.getenv("REDIS_PORT"),
             username=os.getenv("REDIS_USERNAME"),
@@ -20,6 +20,6 @@ con = redis.Redis(
             )
 
 # Seta o usuário que irá logar com a conta redis
-con.set('littlewhite@gmail.com', 'Little White')
+conexao.set('littlewhite@gmail.com', 'Little White')
 
-print(con.get('littlewhite@gmail.com'))
+print(conexao.get('littlewhite@gmail.com'))

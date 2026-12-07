@@ -1,13 +1,13 @@
 import redis
-from config.redis_database import con
+from config.redis_database import conexao
 
 try:
-    con.ping()
+    conexao.ping()
     print("Conexão com Redis realizada com sucesso!")
 
-    con.set("teste", "Mercado Livre")
+    conexao.set("teste", "Mercado Livre")
 
-    print(con.get("teste"))
+    print(conexao.get("teste"))
 
 except redis.RedisError as erro:
     print("Erro na conexão:", erro)
