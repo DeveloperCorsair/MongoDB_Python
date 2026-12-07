@@ -9,7 +9,7 @@ def delete_compra(id):
 
     documento = colecao_compra.delete_one(myquery)
 
-    if documento.delete_count > 0:
+    if documento.deleted_count:
         print('Compra deletada com sucesso!')
     else:
         print('Não foi possível deletar a compra.')
