@@ -160,9 +160,15 @@ def adicionar_favoritos(usuario_id, produto_id):
         print("Produto não encontrado!")
         return
 
+    favorito = {
+        "produto_id": produto["_id"],
+        "nome": produto["nome"],
+        "valor": produto["valor_unitario"],
+    }
+
     resultado = colecao_usuario.update_one(
         {"_id": ObjectId(usuario_id)},
-        {"$addToSet": {"favoritos": ObjectId(produto_id)}} # Adiciona um elemento ao "[]", mas não permite duplicatas
+        {"$addToSet": {"favoritos": favorito}} # Adiciona um elemento ao "[]", mas não permite duplicatas
     )
 
     if resultado.modified_count > 0:
@@ -186,9 +192,10 @@ def listar_favoritos(usuario_id):
     #Retorna os produtos favoritos do usuário
     print("\nProdutos favoritos: ")
 
-    produtos = colecao_produto.find({"_id": {"$in": favoritos}}) # $in = vasculha elementos dentro de um array
-
-    for produto in produtos:
+    for produto in favoritos:
+        print("ID:", produto["produto_id"])
+        print("Nome:", produto["nome"])
+        print("Valor:", produto["valor"])
         print(produto)
 
 def remover_favoritos(usuario_id, produto_id):

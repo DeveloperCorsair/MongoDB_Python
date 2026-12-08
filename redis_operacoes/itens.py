@@ -5,6 +5,12 @@ from config.redis_database import conexao
 
 colecao_produto = db["produto"]
 
+def listar_chaves_redis():
+    chaves = conexao.keys("produto:*")
+
+    for chave in chaves:
+        print(repr(chave))
+        
 def transferir_produto():
     produto_id = input('ID do produto: ')
 
@@ -47,7 +53,7 @@ def read_produto_redis():
 def update_produto_redis():
     produto_id = input('ID do produto: ')
 
-    chave = "produto: " + produto_id
+    chave = "produto:" + produto_id
 
     produto = conexao.get(chave)
 
