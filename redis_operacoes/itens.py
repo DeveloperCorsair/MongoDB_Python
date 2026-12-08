@@ -21,7 +21,7 @@ def transferir_produto():
     produto["_id"] = str(produto["_id"])
 
     # Cria a chave do redis e salva o produto no mesmo
-    chave = "produto: " + produto["_id"]
+    chave = "produto:" + produto["_id"]
 
     conexao.set(chave, json.dumps(produto)) #Transforma um obj. em uma string(JSON)
 
@@ -80,7 +80,7 @@ def update_produto_redis():
 
     print('Produto atualizado com sucesso!')
 
-def deletar_produto_redis():
+def delete_produto_redis():
     produto_id = input("ID do produto: ")
 
     chave = "produto: " + produto_id
@@ -102,7 +102,7 @@ def create_produto_redis():
         "estoque": int(input("Estoque"))
     }
 
-    chave = "produto" + produto_id
+    chave = "produto: " + produto_id
 
     if conexao.exists(chave):
         print('Esse produto já existe no Redis.')
@@ -115,7 +115,7 @@ def create_produto_redis():
 def devolver_produto():
     produto_id = input('ID do produto: ')
 
-    chave = "produto" + produto_id
+    chave = "produto:" + produto_id
 
     produto = conexao.get(chave)
 
@@ -135,6 +135,6 @@ def devolver_produto():
 
         print('Produto devolvido com sucesso!')
 
-    # Tratamento de erro
+    # Tratamento para capturar algum erro que aconteça dentro do "try"
     except Exception as erro:
         print("Erro ao devolver produto: ", erro)

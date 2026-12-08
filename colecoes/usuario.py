@@ -1,10 +1,12 @@
 from bson import ObjectId
+import hashlib
 from config.database import db
+from config.redis_database import conexao
 
 colecao_usuario = db["usuario"]
 colecao_produto = db["produto"]
 
-# CRUD de USUÁRIO
+# ========= USUÁRIO =========
 def delete_usuario(id):
     myquery = {
         "_id": ObjectId(id)
@@ -22,9 +24,16 @@ def create_usuario():
     nome = input("Nome: ")
     sobrenome = input("Sobrenome: ")
     cpf = input("CPF: ")
+    email = input("E-mail: ")
+    senha = input("Senha: ")
+
+    # Atribui um hash na senha do usuário, uma camada de proteção a mais. 
+    senha_hash = hashlib.sha256(senha.encode()).hexdigest()
+
     favoritos = []
     key = input("Deseja cadastrar um novo endereço? (S/N) \n").upper()
     end = []
+
     while (key != 'N'):
         rua = input("Rua: ")
         num = input("Número: ")
@@ -42,15 +51,50 @@ def create_usuario():
         }
         end.append(endereco) #estou inserindo na lista
         key = input("Deseja cadastrar um novo endereço? (S/N) \n")
+    
     documento = { 
             "nome": nome, 
             "sobrenome": sobrenome, 
-            "cpf": cpf, 
+            "cpf": cpf,
+            "email": email,
+            "senha_hash": senha_hash, # Não devolve a senha, apenas o hash dela
             "end": end,
             "favoritos": favoritos
             }
+    
     colecao = colecao_usuario.insert_one(documento)
+
     print("Documento inserido com ID ", colecao.inserted_id)
+
+# ========= LOGIN ==========
+def login_usuario():
+    print("\nLogin")
+
+    email = input("E-mail: ")
+    senha = input("Senha: ")
+
+    senha_hash = hashlib.sha256(senha.encode()).hexdigest()
+
+    # Aqui transformamos a senha digitada no mesmo formato da que estava no cadastro
+    usuario = colecao_usuario.find_one({
+        "email": email,
+        "senha_hash": senha_hash
+    })
+
+    if usuario is None:
+        print("E-mail ou senhas incorretos!")
+        return
+
+    chave_sessao = "sessao: " + str(usuario["_id"])
+
+    # Criamos uma chave identificadora para cada sessão, associando-a ao id do usuário
+    conexao.set(chave_sessao, str(usuario["_id"]))
+    conexao.expire(chave_sessao, 150) # Determina o tempo que a sessão do usuário ficará ativa (segundos)
+
+    print("Login realizado com sucesso!")
+
+    # Retorna a chave da sessão criada no Redis
+    return chave_sessao
 
 def read_usuario(nome): # lista todos os usuários ao ativar a função 
     print("Usuários existentes: ")
@@ -100,6 +144,9 @@ def update_usuario(id):
         print("Dados alterados com sucesso!")
     else:
         print("Nenhuma alteração foi realizada.")
+
+
+# ========= FAVORITOS =========
 
 def adicionar_favoritos(usuario_id, produto_id):
     usuario = colecao_usuario.find_one({"_id": ObjectId(usuario_id)})

@@ -1,6 +1,9 @@
+from config.redis_database import conexao
+
 # Importando as funções dos CRUDs
 from colecoes.usuario import (
     create_usuario,
+    login_usuario,
     read_usuario,
     update_usuario,
     delete_usuario,
@@ -27,15 +30,42 @@ from colecoes.compra import (
     delete_compra
 )
 
+from redis_operacoes.itens import (
+    transferir_produto,
+    read_produto_redis,
+    update_produto_redis,
+    delete_produto_redis,
+    create_produto_redis,
+    devolver_produto
+)
+
+# Nesta parte tornamos obrigatório o login para acessar a aplicação
+sessao = None
+
+while sessao is None:
+    sessao = login_usuario()
+
 # Menu principal
 while True:
+    # Tratamento para caso seja feito o logout, daí ele pede as credenciais novamente
+    if sessao is None or not conexao.exists(sessao):
+        print("\nSua sessão expirou. Faça o login novamente.")
+        sessao = None
+
+        # Aqui repete o while por causa do expire, ao ser ativado o usuário
+        # tem sua sessão interrompida e deve fazer login novamente
+        while sessao is None:
+            sessao = login_usuario()
+
     print("\n MENU PRINCIPAL ")
     print("1 - CRUD Usuário")
     print("2 - CRUD Vendedor")
     print("3 - CRUD Produto")
     print("4 - CRUD Compra")
     print("5 - CRUD Favorito")
-    print("S - Sair")
+    print("6 - Operações Redis")
+    print("L - Logout")
+    print("S - Encerrar aplicação")
 
     key = input("Digite a opção desejada? \n").upper()
 
@@ -202,10 +232,55 @@ while True:
             else:
                 print("Opção inválida!")
 
+    elif (key == '6'):
+        while True:
+            print("\n========== MENU REDIS ==========")
+            print("1 - Transferir produto do MongoDB")
+            print("2 - Create produto")
+            print("3 - Read produto")
+            print("4 - Update produto")
+            print("5 - Delete produto")
+            print("6 - Devolver produto ao MongoDB")
+            print("V - Voltar")
+
+            sub = input("Escolha uma opção: ").upper()
+
+            if sub == '1':
+                """Aqui serve para a transferência de 2 produtos/itens
+                for range 2, neste caso, atua como '0' e '1' (que são os prod.)
+                i + 1 está incrementando a trans. de cada item, um por vez.
+                Quando bater 2 de 2, encerra o for pois a trans. foi um sucesso."""
+                for i in range(2):
+                    print(f"\nTransferência {i + 1} de 2")
+                    transferir_produto()
+
+            elif sub == '2':
+                create_produto_redis()
+
+            elif sub == '3':
+                read_produto_redis()
+
+            elif sub == '4':
+                update_produto_redis()
+
+            elif sub == '5':
+                delete_produto_redis()
+
+            elif sub == '6':
+                devolver_produto()
+                
+            elif sub == "V":
+                break
+
 
     # SAINDO DA APLICAÇÃO
+    elif (key == 'L'):
+        print("\n Logout realizado com sucesso!")
+        sessao = None
+
+        # SAINDO DA APLICAÇÃO
     elif (key == 'S'):
-        print("\n Encerrando a aplicação ")
+        print("\n Encerrando a aplicação.")
         break
 
     else:
