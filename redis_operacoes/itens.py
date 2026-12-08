@@ -31,3 +31,110 @@ def transferir_produto():
     })
 
     print('Produto transferido do MongoDB para o Redis com sucesso!')
+
+def read_produto_redis():
+    produto_id = input('ID do produto: ')
+
+    chave = "produto: " + produto_id
+
+    produto = conexao.get(chave)
+
+    if produto:
+        print(json.loads(produto))
+    else:
+        print('produto não encontrado no Redis.')
+
+def update_produto_redis():
+    produto_id = input('ID do produto: ')
+
+    chave = "produto: " + produto_id
+
+    produto = conexao.get(chave)
+
+    if produto is None:
+        print('Produto não encontrado no redis.')
+        return
+
+    produto = json.loads(produto) # Contrário do dumps, no caso ele converte um JSON para obj. python
+
+    print('1 - Alterar nome')
+    print('2 - Alterar valor')
+    print('3 - Alterar estoque')
+
+    opcao = input('Escolha uma opção: ')
+
+    if opcao == '1':
+        produto["nome"] = input("Novo nome: ")
+
+    elif opcao == '2':
+        produto["valor"] = float(input("Novo valor: "))
+
+    elif opcao == '3':
+        produto["estoque"] = int(input("Novo estoque: "))
+
+    else: 
+        print("Opção inválida.")
+        return
+
+    conexao.set(chave, json.dumps(produto))
+
+    print('Produto atualizado com sucesso!')
+
+def deletar_produto_redis():
+    produto_id = input("ID do produto: ")
+
+    chave = "produto: " + produto_id
+
+    resultado = conexao.delete(chave)
+
+    if resultado:
+        print('Produto deletado do redis com sucesso!')
+    else:
+        print('Não foi possível excluir o produto.')
+
+def create_produto_redis():
+    produto_id = input("ID do produto: ")
+
+    produto = {
+        "id": produto_id,
+        "nome": input("Nome: "),
+        "valor": float(input("Valor: ")),
+        "estoque": int(input("Estoque"))
+    }
+
+    chave = "produto" + produto_id
+
+    if conexao.exists(chave):
+        print('Esse produto já existe no Redis.')
+        return
+
+    conexao.set(chave, json.dumps(produto))
+
+    print('Produto adicionado no Redis com sucesso!')
+
+def devolver_produto():
+    produto_id = input('ID do produto: ')
+
+    chave = "produto" + produto_id
+
+    produto = conexao.get(chave)
+
+    if produto is None:
+        print('Produto não encontrado no Redis.')
+        return
+
+    produto = json.loads(produto)
+
+    produto["_id"] = ObjectId(produto["_id"])
+
+    try:
+        colecao_produto.insert_one(produto)
+
+        # Remove do Redis somente ao inserir o produto no Mongo
+        conexao.delete(chave)
+
+        print('Produto devolvido com sucesso!')
+
+    # Tratamento de erro
+    except Exception as erro:
+        print("Erro ao devolver produto: ", erro)
