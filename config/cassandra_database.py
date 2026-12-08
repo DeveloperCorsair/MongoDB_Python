@@ -22,4 +22,4 @@ cluster = Cluster(cloud = {
     }, auth_provider=autenticacao)
 
 # Objeto usado para executar comandos CQL (Cassandra Query Language)
-session = cluster.connect()
+session = cluster.connect("mercadolivre")
