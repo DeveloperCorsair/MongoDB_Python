@@ -114,7 +114,7 @@ def inserir_compra():
     id = gerar_id()
 
     valor = Decimal(input("Valor: "))
-    data_compra = date(input("Data da compra: "))
+    data_compra = date.fromisoformat(input("Data da compra: "))
 
     # Permite deixar a data de entrega vazia
     data_entrega = input("Data de entrega: ")
@@ -129,7 +129,7 @@ def inserir_compra():
     produto_id = input("ID do produto: ")
 
     session.execute("""
-        INSERTO INTO compra (
+        INSERT INTO compra (
             id, valor, data_compra, data_entrega, frete, usuario_id, produto_id
         ) VALUES (%s, %s, %s, %s, %s, %s, %s)
     """, (
@@ -217,7 +217,7 @@ def excluir_compra():
 
     # Deleta a compra pelo ID
     session.execute(
-        "DELETE * FROM compra WHERE id = %s",
+        "DELETE FROM compra WHERE id = %s",
         (id,)
     )
 

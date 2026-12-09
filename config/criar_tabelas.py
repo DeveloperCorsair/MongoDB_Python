@@ -33,11 +33,11 @@ session.execute("""
         valor_unitario decimal,
         descricao text,
         marca text,
-        intrucoes_de_uso text,
+        instrucoes_de_uso text,
         categoria text,
         estoque int,
         ativo boolean
-    )
+    );
 """)
 
 # TABELA DE COMPRAS

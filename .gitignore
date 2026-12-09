@@ -1,2 +1,8 @@
+# Credenciais e arquivos de conexão do Cassandra
+.env
+secure-connect-*.zip
+
+# Python
 __pycache__/
+*.py[cod]
 .env

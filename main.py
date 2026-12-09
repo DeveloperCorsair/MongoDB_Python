@@ -1,4 +1,5 @@
 from config.redis_database import conexao
+from config.cassandra_database import session
 
 # Importando as funções dos CRUDs
 from colecoes.usuario import (
@@ -39,6 +40,16 @@ from redis_operacoes.itens import (
     devolver_produto
 )
 
+from cassandra_operacoes.operacao import (
+    inserir_usuario,
+    inserir_vendedor,
+    inserir_produto,
+    inserir_compra,
+    atualizar_usuario,
+    pesquisar_produto,
+    excluir_compra
+)
+
 # Nesta parte tornamos obrigatório o login para acessar a aplicação
 sessao = None
 
@@ -64,6 +75,7 @@ while True:
     print("4 - CRUD Compra")
     print("5 - CRUD Favorito")
     print("6 - Operações Redis")
+    print("7 - Operações Cassandra")
     print("L - Logout")
     print("S - Encerrar aplicação")
 
@@ -232,6 +244,7 @@ while True:
             else:
                 print("Opção inválida!")
 
+    # MENU REDIS
     elif (key == '6'):
         while True:
             print("\n========== MENU REDIS ==========")
@@ -271,6 +284,40 @@ while True:
                 
             elif sub == "V":
                 break
+
+    # MENU CASSANDRA
+    elif (key == '7'):
+        while True:
+            print("\n========== MENU CASSANDRA ==========")
+            print("1 - Inserir usuário")
+            print("2 - Inserir vendedor")
+            print("3 - Inserir produto")
+            print("4 - Inserir compra")
+            print("5 - Atualizar usuário")
+            print("6 - Pesquisar produto")
+            print("7 - Excluir compra")
+            print("V - Voltar")
+
+            opcao = input("Escolha uma opção: ").upper()
+
+            if opcao == "1":
+                inserir_usuario()
+            elif opcao == "2":
+                inserir_vendedor()
+            elif opcao == "3":
+                inserir_produto()
+            elif opcao == "4":
+                inserir_compra()
+            elif opcao == "5":
+                atualizar_usuario()
+            elif opcao == "6":
+                pesquisar_produto()
+            elif opcao == "7":
+                excluir_compra()
+            elif opcao == "V":
+                break
+            else:
+                ("Opção inválida!")
 
 
     # SAINDO DA APLICAÇÃO
