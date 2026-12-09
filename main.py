@@ -50,6 +50,14 @@ from cassandra_operacoes.operacao import (
     excluir_compra
 )
 
+from neo4j_operacoes.operacao import (
+    inserir_usuario,
+    inserir_vendedor,
+    inserir_produto,
+    inserir_compra,
+    pesquisar
+)
+
 # Nesta parte tornamos obrigatório o login para acessar a aplicação
 sessao = None
 
@@ -76,6 +84,7 @@ while True:
     print("5 - CRUD Favorito")
     print("6 - Operações Redis")
     print("7 - Operações Cassandra")
+    print("8 - Operações NEO4J")
     print("L - Logout")
     print("S - Encerrar aplicação")
 
@@ -319,6 +328,41 @@ while True:
             else:
                 ("Opção inválida!")
 
+    elif (key == '8'):
+            while True:
+                print("\n========== MENU NEO4J ==========")
+                print("1 - Inserir usuário")
+                print("2 - Inserir vendedor")
+                print("3 - Inserir produto")
+                print("4 - Inserir compra")
+                print("5 - Pesquisar usuário")
+                print("6 - Pesquisar vendedor")
+                print("6 - Pesquisar produto")
+                print("6 - Pesquisar compra")
+                print("V - Voltar")
+    
+                opcao = input("Escolha uma opção: ").upper()
+    
+                if opcao == "1":
+                    inserir_usuario()
+                elif opcao == "2":
+                    inserir_vendedor()
+                elif opcao == "3":
+                    inserir_produto()
+                elif opcao == "4":
+                    inserir_compra()
+                elif opcao == "5":
+                    pesquisar("Usuario")
+                elif opcao == "6":
+                    pesquisar("Vendedor")
+                elif opcao == "7":
+                    pesquisar("Produto")
+                elif opcao == "7":
+                    pesquisar("Compra")
+                elif opcao == "V":
+                    break
+                else:
+                    ("Opção inválida!")
 
     # SAINDO DA APLICAÇÃO
     elif (key == 'L'):
