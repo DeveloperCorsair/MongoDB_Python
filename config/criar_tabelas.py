@@ -54,4 +54,10 @@ session.execute("""
     )
 """)
 
+# Permite que a consulta por qualquer coluna seja feita nas tabelas
+session.execute("""
+    CREATE INDEX IF NOT EXISTS indice_produto_nome
+    ON produto (nome) 
+""")
+
 print("Tabelas criadas com sucesso!")

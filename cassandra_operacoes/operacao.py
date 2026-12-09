@@ -139,3 +139,86 @@ def inserir_compra():
 
     print("Compra inserida com sucesso!")
 
+def atualizar_usuario():
+    id = input("ID do usuário: ")
+
+    # Procura o usuário pelo ID
+    usuario = session.execute(
+        "SELECT * FROM usuario WHERE id = %s",
+        (id,)
+    ).one()
+
+    if usuario is None:
+        print("Usuário não encontrado!")
+        return
+
+    print("Usuário encontrado:", usuario.nome)
+
+    # Coleta novos dados
+    nome = input("Novo nome: ")
+    sobrenome = input("Novo sobrenome: ")
+    cpf = input("Novo CPF: ")
+
+    # Atualiza somente os campos preenchidos
+    if nome:
+        session.execute(
+            "UPDATE usuario set nome = %s WHERE id = %s",
+            (nome, id)
+        )
+
+    if sobrenome:
+        session.execute(
+            "UPDATE usuario SET sobrenome = %s WHERE id = %s",
+            (sobrenome, id)
+        )
+
+    if cpf:
+        session.execute(
+            "UPDATE usuario SET cpf = %s WHERE id = %s",
+            (cpf, id)
+        )
+
+    print("Usuário atualizado com sucesso!")
+
+def pesquisar_produto():
+    nome = input("Nome do produto: ")
+
+    # Pesquisa os produtos que possuem o nome informado 
+    produtos = session.execute(
+        "SELECT * FROM produto WHERE nome = %s",
+        (nome,)
+    )
+
+    # Exibe os resultados encontrados
+    encontrou = False
+
+    for produto in produtos:
+        encontrou = True
+        print("\nID: ", produto.id)
+        print("Nome:", produto.nome)
+        print("Valor:", produto.valor_unitario)
+        print("Estoque:", produto.estoque)
+
+    if not encontrou:
+        print("Não foi possível encontrar o produto.")
+
+def excluir_compra():
+    id = input("ID da compra: ")
+
+    # Verifica se a compra existe
+    compra = session.execute(
+        "SELECT * FROM compra WHERE id = %s",
+        (id,)
+    ).one()
+
+    if compra is None:
+        print("Compra não encontrada.")
+        return
+
+    # Deleta a compra pelo ID
+    session.execute(
+        "DELETE * FROM compra WHERE id = %s",
+        (id,)
+    )
+
+    print("Compra excluída com sucesso!")
